@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Setu Repay — Flexible EMI, before the miss</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A repayment infrastructure layer that predicts EMI risk before it happens, and lets borrowers request a flexible plan lenders can approve — instead of a missed payment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#16233B;
+    --ink-soft:#5B6478;
+    --border:#E4DFD1;
+    --gold:#A8791B;
+    --gold-soft:#F1E6C9;
+    --risk:#A6402C;
+    --risk-soft:#F5E2DC;
+    --safe:#3E6B52;
+    --safe-soft:#DCEAE1;
+    --watch:#B8860B;
+    --watch-soft:#F4E9CE;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 36px;}
+
+  /* Nav */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,243,236,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 36px;max-width:1180px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .mark{
+    width:28px;height:28px;border-radius:7px;
+    background:linear-gradient(155deg, var(--ink) 0%, #2C4160 100%);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold-soft);font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+  }
+  .brand span{font-family:'Fraunces',serif;font-size:17px;font-weight:600;}
+  .nav-links{display:flex;align-items:center;gap:28px;font-size:13.5px;font-weight:500;}
+  .nav-links a{text-decoration:none;color:var(--ink-soft);}
+  .nav-links a:hover{color:var(--ink);}
+  .nav-cta{
+    background:var(--ink);color:var(--bg)!important;
+    padding:9px 18px;border-radius:999px;font-weight:600;
+    text-decoration:none;font-size:13.5px;
+  }
+
+  /* Hero */
+  .hero{padding:88px 0 70px;}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;color:var(--gold);
+    font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:20px;height:1px;background:var(--gold);}
+  .hero h1{
+    font-family:'Fraunces',serif;font-size:56px;line-height:1.05;
+    font-weight:600;letter-spacing:-.02em;margin:0 0 22px;max-width:760px;
+  }
+  .hero h1 em{font-style:italic;color:var(--gold);font-weight:500;}
+  .hero p.lede{
+    font-size:17px;color:var(--ink-soft);max-width:520px;line-height:1.6;margin:0 0 34px;
+  }
+  .hero-ctas{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:10px;padding:14px 24px;font-size:14.5px;font-weight:600;
+    cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:inline-block;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--ink);color:var(--bg);}
+  .btn.primary:hover{opacity:.88;}
+  .btn.ghost{background:transparent;border:1.5px solid var(--border);color:var(--ink);}
+  .btn.ghost:hover{background:var(--paper);}
+
+  /* Stats strip */
+  .stats-strip{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+    margin-top:64px;
+  }
+  .stats-strip .cell{background:var(--paper);padding:26px 28px;}
+  .stats-strip .num{font-family:'Fraunces',serif;font-size:30px;font-weight:600;color:var(--ink);}
+  .stats-strip .cap{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.5;}
+
+  /* Section shared */
+  section{padding:80px 0;}
+  .section-head{max-width:640px;margin:0 0 48px;}
+  .section-head h2{
+    font-family:'Fraunces',serif;font-size:34px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em;
+  }
+  .section-head p{font-size:15px;color:var(--ink-soft);line-height:1.6;margin:0;}
+
+  /* Problem */
+  .problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .problem-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:16px;padding:26px 24px;
+  }
+  .problem-card .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--risk);background:var(--risk-soft);padding:4px 10px;border-radius:999px;margin-bottom:16px;
+  }
+  .problem-card h3{font-family:'Fraunces',serif;font-size:18px;margin:0 0 8px;font-weight:600;}
+  .problem-card p{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:0;}
+
+  /* Solution split */
+  .solution-split{
+    display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  }
+  .side-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:32px;
+  }
+  .side-card .kicker{
+    font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);
+    margin-bottom:10px;
+  }
+  .side-card h3{font-family:'Fraunces',serif;font-size:24px;margin:0 0 14px;font-weight:600;}
+  .side-card ul{list-style:none;margin:0;padding:0;}
+  .side-card li{
+    display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:13.5px;
+    line-height:1.55;color:var(--ink);
+  }
+  .side-card li:first-child{border-top:none;}
+  .side-card li .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;
+  }
+
+  /* Demo preview */
+  .demo-preview{
+    background:var(--paper);border:1px solid var(--border);border-radius:20px;
+    padding:48px;display:flex;align-items:center;justify-content:space-between;gap:40px;
+    flex-wrap:wrap;
+  }
+  .demo-preview .copy{max-width:420px;}
+  .demo-preview h2{font-family:'Fraunces',serif;font-size:30px;margin:0 0 12px;font-weight:600;}
+  .demo-preview p{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin:0 0 24px;}
+  .demo-thumb{
+    width:280px;height:180px;border-radius:14px;flex-shrink:0;
+    background:
+      linear-gradient(155deg, #1B2A41 0%, #2C4160 100%);
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .demo-thumb::before{
+    content:'';position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--gold-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gold-soft) 1px, transparent 1px);
+    background-size:24px 24px;opacity:.06;
+  }
+  .demo-thumb .play{
+    width:56px;height:56px;border-radius:50%;background:var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);
+    font-size:20px;position:relative;z-index:1;
+  }
+
+  /* Waitlist */
+  .waitlist-box{
+    background:var(--ink);color:var(--bg);border-radius:24px;padding:56px;
+    display:grid;grid-template-columns:1fr 1fr;gap:48px;
+  }
+  .waitlist-box .copy h2{
+    font-family:'Fraunces',serif;font-size:32px;margin:0 0 14px;font-weight:600;color:#F6F3EC;
+  }
+  .waitlist-box .copy p{font-size:14.5px;color:#B9C0D0;line-height:1.65;margin:0;}
+  form.waitlist{display:flex;flex-direction:column;gap:12px;}
+  .field-row{display:flex;gap:12px;}
+  .field-row > *{flex:1;}
+  form.waitlist input, form.waitlist select{
+    width:100%;padding:13px 14px;border-radius:9px;border:1px solid #3A4A66;
+    background:#1E2F4A;color:#F6F3EC;font-family:'Inter',sans-serif;font-size:13.5px;outline:none;
+  }
+  form.waitlist input::placeholder{color:#8592A8;}
+  form.waitlist input:focus, form.waitlist select:focus{border-color:var(--gold);}
+  form.waitlist select{appearance:none;}
+  form.waitlist button{
+    background:var(--gold-soft);color:var(--ink);border:none;border-radius:9px;
+    padding:14px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;
+    margin-top:6px;
+  }
+  form.waitlist button:hover{opacity:.9;}
+  .form-note{font-size:11.5px;color:#8592A8;margin-top:2px;}
+  .honeypot{position:absolute;left:-9999px;}
+  .thanks{
+    display:none;text-align:center;padding:40px 0;
+  }
+  .thanks.show{display:block;}
+  .thanks .check{
+    width:48px;height:48px;border-radius:50%;background:var(--gold-soft);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:20px;
+  }
+  .thanks h3{font-family:'Fraunces',serif;font-size:20px;margin:0 0 8px;color:#F6F3EC;}
+  .thanks p{font-size:13.5px;color:#B9C0D0;margin:0;}
+
+  footer{
+    border-top:1px solid var(--border);padding:36px 0;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap;gap:12px;
+  }
+
+  @media (max-width:860px){
+    .hero h1{font-size:38px;}
+    .stats-strip{grid-template-columns:1fr;}
+    .problem-grid{grid-template-columns:1fr;}
+    .solution-split{grid-template-columns:1fr;}
+    .waitlist-box{grid-template-columns:1fr;padding:32px 24px;}
+    .field-row{flex-direction:column;}
+    .demo-preview{flex-direction:column;text-align:center;}
+    .demo-preview .copy{max-width:100%;}
+    .nav-links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><div class="mark">S</div><span>Setu Repay</span></div>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="/demo.html">Live demo</a>
+      <a href="#waitlist" class="nav-cta">Join early access</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">B2B2C repayment infrastructure</div>
+    <h1>Predict the missed EMI <em>before</em> it happens — and give both sides a way out.</h1>
+    <p class="lede">Setu Repay flags repayment risk 15–20 days ahead of the due date, then lets borrowers request a flexible plan their lender can approve. Fewer NPAs. Fewer people forced into "wilful defaulter" they never were.</p>
+    <div class="hero-ctas">
+      <a href="#waitlist" class="btn primary">Join early access</a>
+      <a href="/demo.html" class="btn ghost">See the live demo →</a>
+    </div>
+
+    <div class="stats-strip">
+      <div class="cell">
+        <div class="num mono">15–20</div>
+        <div class="cap">days of early warning before an EMI is missed</div>
+      </div>
+      <div class="cell">
+        <div class="num mono">₹74,500cr+</div>
+        <div class="cap">already disbursed via India's Account Aggregator framework (H1 FY25)</div>
+      </div>
+      <div class="cell">
+        <div class="num mono">2 sides</div>
+        <div class="cap">one prediction, shown to both the lender and the borrower</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="section-head">
+      <h2>Fixed EMIs don't match how people actually earn</h2>
+      <p>Most defaults aren't about intent — they're about timing. A gig worker's income doesn't arrive like a salary. A small merchant's cash flow moves with the season. The EMI schedule doesn't know that.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <span class="tag">For lenders</span>
+        <h3>Risk is invisible until it's too late</h3>
+        <p>Most lenders find out about a missed EMI the same day it's missed. By then it's a collections problem, not a prevention one.</p>
+      </div>
+      <div class="problem-card">
+        <span class="tag">For borrowers</span>
+        <h3>One missed EMI, treated like ten</h3>
+        <p>A borrower with a temporary cash-flow gap gets the same penalty, the same score hit, and the same call as someone who never intended to pay.</p>
+      </div>
+      <div class="problem-card">
+        <span class="tag">For everyone</span>
+        <h3>Restructuring is a branch visit away</h3>
+        <p>Formal restructuring exists — but it's slow, manual, and out of reach for most retail and MSME borrowers who'd actually use it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="solution">
+    <div class="section-head">
+      <h2>One signal. Two dashboards. A plan both sides approve.</h2>
+      <p>The same cash-flow prediction engine, built on RBI's Account Aggregator framework, powers a console for lenders and an app for borrowers — connected by a single adjustment workflow.</p>
+    </div>
+    <div class="solution-split">
+      <div class="side-card">
+        <div class="kicker">Lender console</div>
+        <h3>Portfolio-wide risk, before it's a default</h3>
+        <ul>
+          <li><span class="dot"></span>Risk-scored view of every active loan, updated as cash-flow signals shift</li>
+          <li><span class="dot"></span>Configurable auto-approval rules for adjustment offers</li>
+          <li><span class="dot"></span>NPA trend reporting against a control group</li>
+          <li><span class="dot"></span>API integration with your existing loan management system</li>
+        </ul>
+      </div>
+      <div class="side-card">
+        <div class="kicker">Borrower app</div>
+        <h3>Visibility and control, before the due date</h3>
+        <ul>
+          <li><span class="dot"></span>A plain-language cash-flow health signal — not a black-box score</li>
+          <li><span class="dot"></span>Self-request a flexible plan, not just a system-triggered one</li>
+          <li><span class="dot"></span>Full transparency on how a deferred amount gets repaid</li>
+          <li><span class="dot"></span>Every adjustment still goes through lender approval</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="demo-preview">
+      <div class="copy">
+        <h2>See both sides, side by side</h2>
+        <p>A working prototype of the lender console and the borrower app — click through the same risk signal from both ends.</p>
+        <a href="/demo.html" class="btn primary">Open the live demo →</a>
+      </div>
+      <div class="demo-thumb"><div class="play">▶</div></div>
+    </div>
+  </section>
+
+  <section id="waitlist">
+    <div class="waitlist-box">
+      <div class="copy">
+        <h2>Building this for real?</h2>
+        <p>We're onboarding a small number of digital-first NBFCs and fintech lenders for an early pilot. If you lend, invest, or just want to follow along — leave your details and we'll reach out.</p>
+      </div>
+      <div>
+        <form class="waitlist" name="setu-repay-waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="waitlistForm">
+          <input type="hidden" name="form-name" value="setu-repay-waitlist" />
+          <p class="honeypot"><label>Don't fill this out: <input name="bot-field" /></label></p>
+          <div class="field-row">
+            <input type="text" name="name" placeholder="Full name" required>
+            <input type="text" name="company" placeholder="Company">
+          </div>
+          <input type="email" name="email" placeholder="Work email" required>
+          <select name="role" required>
+            <option value="" disabled selected>I am a...</option>
+            <option value="lender">Lender / NBFC</option>
+            <option value="borrower">Borrower</option>
+            <option value="investor">Investor</option>
+            <option value="other">Other / just curious</option>
+          </select>
+          <button type="submit">Join early access</button>
+          <div class="form-note">No spam. We'll only reach out about the pilot.</div>
+        </form>
+        <div class="thanks" id="thanksMsg">
+          <div class="check">✓</div>
+          <h3>You're on the list</h3>
+          <p>We'll be in touch as the pilot opens up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 Setu Repay — a concept in progress</div>
+    <div>Built for India's Account Aggregator ecosystem</div>
+  </footer>
+</div>
+
+<script>
+  const form = document.getElementById('waitlistForm');
+  const thanks = document.getElementById('thanksMsg');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const data = new FormData(form);
+    fetch('/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: new URLSearchParams(data).toString()
+    }).finally(function(){
+      form.style.display = 'none';
+      thanks.classList.add('show');
+    });
+  });
+</script>
+
+</body>
+</html>

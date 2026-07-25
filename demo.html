@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Setu — Flexible Repayment Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#16233B;
+    --ink-soft:#5B6478;
+    --border:#E4DFD1;
+    --gold:#A8791B;
+    --gold-soft:#F1E6C9;
+    --risk:#A6402C;
+    --risk-soft:#F5E2DC;
+    --safe:#3E6B52;
+    --safe-soft:#DCEAE1;
+    --watch:#B8860B;
+    --watch-soft:#F4E9CE;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Fraunces',serif;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 36px;
+    border-bottom:1px solid var(--border);
+    background:var(--paper);
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand .mark{
+    width:30px;height:30px;
+    border-radius:7px;
+    background:linear-gradient(155deg, var(--ink) 0%, #2C4160 100%);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold-soft);
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:16px;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .brand span{
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+  .switcher{
+    display:flex;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+  }
+  .switcher button{
+    border:none;
+    background:transparent;
+    padding:9px 20px;
+    border-radius:999px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .25s ease;
+  }
+  .switcher button.active{
+    background:var(--ink);
+    color:#F6F3EC;
+  }
+
+  .stage{
+    max-width:1180px;
+    margin:0 auto;
+    padding:40px 36px 90px;
+  }
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--gold);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:16px;height:1px;
+    background:var(--gold);
+  }
+  .stage h2{
+    font-family:'Fraunces',serif;
+    font-size:32px;
+    font-weight:600;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .stage p.lede{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:640px;
+    margin:0 0 34px;
+    line-height:1.55;
+  }
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ============ LENDER VIEW ============ */
+  .lender-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+  .stat-card .label{
+    font-size:12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .stat-card .value{
+    font-family:'Fraunces',serif;
+    font-size:28px;
+    font-weight:600;
+  }
+  .stat-card .delta{
+    font-size:12.5px;
+    margin-top:6px;
+    font-weight:600;
+  }
+  .delta.good{color:var(--safe);}
+  .delta.bad{color:var(--risk);}
+
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 24px;
+    border-bottom:1px solid var(--border);
+  }
+  .panel-head h3{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    margin:0;
+    font-weight:600;
+  }
+  .panel-head .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .legend{
+    display:flex;
+    gap:16px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .legend .dot{
+    display:inline-block;
+    width:8px;height:8px;
+    border-radius:50%;
+    margin-right:5px;
+  }
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    font-weight:600;
+    padding:12px 24px;
+    border-bottom:1px solid var(--border);
+  }
+  tbody td{
+    padding:14px 24px;
+    border-bottom:1px solid var(--border);
+    font-size:13.5px;
+    vertical-align:middle;
+  }
+  tbody tr{cursor:pointer;transition:background .15s ease;}
+  tbody tr:hover{background:#FBFAF6;}
+  tbody tr.selected{background:var(--gold-soft);}
+  tbody tr:last-child td{border-bottom:none;}
+
+  .risk-bar-wrap{
+    display:flex;align-items:center;gap:10px;
+  }
+  .risk-bar-track{
+    width:90px;height:6px;background:#EEEAE0;border-radius:4px;overflow:hidden;
+  }
+  .risk-bar-fill{height:100%;border-radius:4px;}
+  .risk-pct{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;}
+
+  .badge{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .badge.high{background:var(--risk-soft);color:var(--risk);}
+  .badge.watch{background:var(--watch-soft);color:var(--watch);}
+  .badge.safe{background:var(--safe-soft);color:var(--safe);}
+
+  .lender-body{
+    display:grid;
+    grid-template-columns:1.55fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+
+  /* side detail panel */
+  .detail{
+    padding:24px;
+  }
+  .detail .name{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .detail .meta{font-size:12.5px;color:var(--ink-soft);margin-bottom:20px;}
+  .pulse-box{
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px 6px;
+    margin-bottom:18px;
+  }
+  .pulse-box .pulse-label{
+    font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);font-weight:600;margin-bottom:4px;
+  }
+  .detail-row{
+    display:flex;justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px dashed var(--border);
+    font-size:13px;
+  }
+  .detail-row .k{color:var(--ink-soft);}
+  .detail-row .v{font-weight:600;font-family:'IBM Plex Mono',monospace;}
+
+  .offer-box{
+    margin-top:18px;
+    background:var(--gold-soft);
+    border:1px solid #E7D6A0;
+    border-radius:12px;
+    padding:16px 18px;
+  }
+  .offer-box .title{
+    font-weight:700;font-size:13px;color:var(--ink);margin-bottom:6px;
+  }
+  .offer-box p{font-size:12.5px;color:#5C4A16;line-height:1.5;margin:0 0 14px;}
+  .btn-row{display:flex;gap:10px;}
+  .btn{
+    border:none;border-radius:9px;
+    padding:10px 16px;font-size:13px;font-weight:600;
+    cursor:pointer;font-family:'Inter',sans-serif;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--ink);color:#F6F3EC;}
+  .btn.primary:hover{opacity:.88;}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--ink-soft);}
+  .btn.ghost:hover{background:var(--bg);}
+  .btn:disabled{opacity:.5;cursor:default;}
+
+  .approved-tag{
+    display:flex;align-items:center;gap:8px;
+    background:var(--safe-soft);color:var(--safe);
+    padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;
+    margin-top:14px;
+  }
+
+  /* ============ BORROWER VIEW ============ */
+  .phone-wrap{
+    display:flex;
+    gap:40px;
+    align-items:flex-start;
+  }
+  .phone{
+    width:340px;
+    background:var(--ink);
+    border-radius:34px;
+    padding:12px;
+    box-shadow:0 30px 60px -20px rgba(22,35,59,.35);
+    flex-shrink:0;
+  }
+  .phone-screen{
+    background:var(--bg);
+    border-radius:24px;
+    overflow:hidden;
+    min-height:640px;
+    position:relative;
+  }
+  .p-topbar{
+    padding:22px 20px 16px;
+    background:var(--paper);
+    border-bottom:1px solid var(--border);
+  }
+  .p-topbar .greet{font-size:12px;color:var(--ink-soft);}
+  .p-topbar .amount{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-top:2px;}
+
+  .p-section{padding:18px 20px;}
+  .p-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .p-card .p-label{
+    font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);font-weight:600;margin-bottom:10px;
+  }
+  .gauge-row{display:flex;align-items:center;gap:14px;}
+  .gauge-score{
+    font-family:'Fraunces',serif;font-size:30px;font-weight:600;color:var(--watch);
+  }
+  .gauge-text{font-size:12px;color:var(--ink-soft);line-height:1.5;}
+
+  .p-card.alert{
+    background:var(--watch-soft);
+    border-color:#E7D6A0;
+  }
+  .p-card.alert .p-label{color:#7A5A0A;}
+  .p-card.alert p{font-size:12.5px;color:#5C4416;line-height:1.55;margin:0 0 14px;}
+
+  .slider-label-row{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:var(--ink-soft);margin-bottom:6px;
+  }
+  .amount-display{
+    font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;
+    color:var(--ink);margin:4px 0 12px;
+  }
+  input[type=range]{
+    width:100%;
+    -webkit-appearance:none;
+    height:5px;
+    border-radius:4px;
+    background:linear-gradient(to right, var(--gold) 0%, var(--gold) var(--fill,50%), #E7DEC4 var(--fill,50%), #E7DEC4 100%);
+    outline:none;
+    margin-bottom:6px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--paper);
+    border:3px solid var(--gold);
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+  }
+  .slider-caption{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5;}
+
+  .p-btn{
+    width:100%;
+    padding:13px;border:none;border-radius:11px;
+    background:var(--ink);color:#F6F3EC;
+    font-weight:600;font-size:13.5px;cursor:pointer;font-family:'Inter',sans-serif;
+    margin-top:4px;
+  }
+  .p-btn:active{opacity:.9;}
+  .p-btn.done{background:var(--safe);}
+
+  .timeline{padding:0 20px 24px;}
+  .t-item{
+    display:flex;gap:12px;padding:10px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .t-item:last-child{border:none;}
+  .t-dot{
+    width:8px;height:8px;border-radius:50%;
+    margin-top:5px;flex-shrink:0;
+  }
+  .t-text{font-size:12.5px;line-height:1.5;}
+  .t-time{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+
+  .aside-copy{
+    max-width:340px;
+    padding-top:36px;
+  }
+  .aside-copy h4{
+    font-family:'Fraunces',serif;font-size:19px;margin:0 0 10px;font-weight:600;
+  }
+  .aside-copy p{
+    font-size:13.5px;color:var(--ink-soft);line-height:1.65;margin-bottom:16px;
+  }
+  .aside-list{list-style:none;padding:0;margin:0;}
+  .aside-list li{
+    display:flex;gap:10px;font-size:13px;color:var(--ink);
+    padding:9px 0;border-top:1px solid var(--border);
+    line-height:1.5;
+  }
+  .aside-list li:first-child{border-top:none;}
+  .aside-list .num{
+    font-family:'IBM Plex Mono',monospace;color:var(--gold);font-weight:600;flex-shrink:0;
+  }
+
+  @media (max-width: 900px){
+    .lender-grid{grid-template-columns:repeat(2,1fr);}
+    .lender-body{grid-template-columns:1fr;}
+    .phone-wrap{flex-direction:column;align-items:center;}
+    .aside-copy{padding-top:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">S</div>
+    <div>
+      <h1>Setu&nbsp;<span style="font-weight:400;color:var(--ink-soft);font-size:14px;">Repay</span></h1>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;">
+    <div class="switcher">
+      <button class="active" data-view="lender">Lender dashboard</button>
+      <button data-view="borrower">Borrower app</button>
+    </div>
+    <a href="/index.html" style="font-size:13px;font-weight:600;color:var(--ink-soft);text-decoration:none;">← Back to site</a>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- ================= LENDER VIEW ================= -->
+  <div class="view active" id="view-lender">
+    <div class="eyebrow">Lender console — demo data</div>
+    <h2>Portfolio repayment risk</h2>
+    <p class="lede">Every active loan, scored 15–20 days ahead of the due date. Flagged borrowers get a lender-approved flexible plan instead of a missed EMI.</p>
+
+    <div class="lender-grid">
+      <div class="stat-card">
+        <div class="label">Active loans</div>
+        <div class="value mono">1,248</div>
+        <div class="delta good">▲ 6.2% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Flagged at-risk</div>
+        <div class="value mono">87</div>
+        <div class="delta bad">▲ 3 since yesterday</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Adjustments accepted</div>
+        <div class="value mono">61%</div>
+        <div class="delta good">of offers sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">NPA trend (90d)</div>
+        <div class="value mono">−18%</div>
+        <div class="delta good">vs control group</div>
+      </div>
+    </div>
+
+    <div class="lender-body">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>At-risk borrowers</h3>
+            <div class="sub">Sorted by predicted EMI-miss probability</div>
+          </div>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--risk)"></span>High</span>
+            <span><span class="dot" style="background:var(--watch)"></span>Watch</span>
+            <span><span class="dot" style="background:var(--safe)"></span>Stable</span>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Borrower</th><th>EMI due</th><th>Risk score</th><th>Status</th></tr>
+          </thead>
+          <tbody id="borrower-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="panel" id="detail-panel"></div>
+    </div>
+  </div>
+
+  <!-- ================= BORROWER VIEW ================= -->
+  <div class="view" id="view-borrower">
+    <div class="eyebrow">Borrower app — demo data</div>
+    <h2>What Priya sees</h2>
+    <p class="lede">The same risk signal, shown to the borrower before the due date — with a plan she controls, not a call after she's already missed it.</p>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="p-topbar">
+            <div class="greet">Next EMI · 4 Aug</div>
+            <div class="amount">₹6,400 <span style="font-size:13px;font-weight:400;color:var(--ink-soft);">due in 10 days</span></div>
+          </div>
+
+          <div class="p-section" style="padding-bottom:0;">
+            <div class="p-card">
+              <div class="p-label">Cash flow health</div>
+              <div class="gauge-row">
+                <div class="gauge-score">62</div>
+                <div class="gauge-text">Your balance is trending lower than usual before this EMI. This isn't a penalty — just a heads-up.</div>
+              </div>
+            </div>
+
+            <div class="p-card alert">
+              <div class="p-label">Flexible option available</div>
+              <p>Based on your recent income pattern, you can split this EMI. The rest gets added to your next two cycles — no missed payment, no late fee.</p>
+              <div class="slider-label-row"><span>Pay now</span><span>Defer rest</span></div>
+              <div class="amount-display" id="slider-amount">₹3,200 now</div>
+              <input type="range" min="0" max="100" value="50" id="emi-slider">
+              <div class="slider-caption" id="slider-caption">Remaining ₹3,200 added across your next 2 EMIs. Your lender reviews this before it's confirmed.</div>
+              <button class="p-btn" id="request-btn">Request this plan</button>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="t-item">
+              <div class="t-dot" style="background:var(--watch)"></div>
+              <div>
+                <div class="t-text">Cash flow dipped below your usual pre-EMI balance</div>
+                <div class="t-time">Today, 9:14 AM</div>
+              </div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot" style="background:var(--safe)"></div>
+              <div>
+                <div class="t-text">June EMI paid on time</div>
+                <div class="t-time">3 Jul</div>
+              </div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot" style="background:var(--safe)"></div>
+              <div>
+                <div class="t-text">May EMI paid on time</div>
+                <div class="t-time">3 Jun</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aside-copy">
+        <h4>Why this matters</h4>
+        <p>Every existing early-warning tool stops at the lender's dashboard. The borrower finds out only when a collection call comes — after the miss.</p>
+        <p>This view is the wedge: same prediction, but the person it's about gets to act on it first.</p>
+        <ul class="aside-list">
+          <li><span class="num">01</span> Risk shown before the due date, not after</li>
+          <li><span class="num">02</span> Borrower can self-request — not just system-triggered</li>
+          <li><span class="num">03</span> Lender still approves — full control retained</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---- View switching ----
+  const buttons = document.querySelectorAll('.switcher button');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    });
+  });
+
+  // ---- Borrower data ----
+  const borrowers = [
+    { name:'Priya Sharma', loan:'Personal · #PL-2291', emi:'₹6,400', due:'4 Aug', score:78, status:'high' },
+    { name:'Ramesh Yadav', loan:'MSME · #WC-1188', emi:'₹18,200', due:'6 Aug', score:71, status:'high' },
+    { name:'Anjali Verma', loan:'Personal · #PL-3350', emi:'₹4,100', due:'2 Aug', score:54, status:'watch' },
+    { name:'Suresh Iyer', loan:'Personal · #PL-2777', emi:'₹9,800', due:'9 Aug', score:47, status:'watch' },
+    { name:'Fatima Sheikh', loan:'MSME · #WC-0994', emi:'₹22,000', due:'3 Aug', score:22, status:'safe' },
+    { name:'Vikram Rao', loan:'Personal · #PL-4102', emi:'₹5,600', due:'11 Aug', score:15, status:'safe' },
+  ];
+
+  const statusColor = { high:'var(--risk)', watch:'var(--watch)', safe:'var(--safe)' };
+  const statusLabel = { high:'High risk', watch:'Watchlist', safe:'Stable' };
+
+  const rowsEl = document.getElementById('borrower-rows');
+  const detailEl = document.getElementById('detail-panel');
+  let selectedIdx = 0;
+
+  function renderRows(){
+    rowsEl.innerHTML = borrowers.map((b,i) => `
+      <tr class="${i===selectedIdx?'selected':''}" data-idx="${i}">
+        <td>
+          <div style="font-weight:600;">${b.name}</div>
+          <div style="color:var(--ink-soft);font-size:11.5px;">${b.loan}</div>
+        </td>
+        <td>${b.emi}<div style="color:var(--ink-soft);font-size:11px;">${b.due}</div></td>
+        <td>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${b.score}%;background:${statusColor[b.status]}"></div></div>
+            <span class="risk-pct">${b.score}%</span>
+          </div>
+        </td>
+        <td><span class="badge ${b.status}">${statusLabel[b.status]}</span></td>
+      </tr>
+    `).join('');
+
+    rowsEl.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('click', () => {
+        selectedIdx = parseInt(tr.dataset.idx);
+        renderRows();
+        renderDetail();
+      });
+    });
+  }
+
+  function renderDetail(approved){
+    const b = borrowers[selectedIdx];
+    detailEl.innerHTML = `
+      <div class="detail">
+        <div class="name">${b.name}</div>
+        <div class="meta">${b.loan}</div>
+
+        <div class="pulse-box">
+          <div class="pulse-label">Cash flow pulse — last 60 days</div>
+          ${pulseSVG(b.status)}
+        </div>
+
+        <div class="detail-row"><span class="k">EMI due</span><span class="v">${b.emi} · ${b.due}</span></div>
+        <div class="detail-row"><span class="k">Risk score</span><span class="v" style="color:${statusColor[b.status]}">${b.score}%</span></div>
+        <div class="detail-row"><span class="k">On-time history</span><span class="v">11 / 12 EMIs</span></div>
+        <div class="detail-row"><span class="k">Primary signal</span><span class="v" style="font-family:Inter;font-weight:500;font-size:12px;">Declining balance trend</span></div>
+
+        ${b.status !== 'safe' ? `
+        <div class="offer-box" id="offer-box-${selectedIdx}">
+          <div class="title">Suggested adjustment</div>
+          <p>Split this EMI 50/50 — remainder spread across the next 2 cycles with recalculated interest. Sent to borrower for confirmation on approval.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="approveOffer(${selectedIdx})">Approve offer</button>
+            <button class="btn ghost">Adjust terms</button>
+          </div>
+        </div>` : `
+        <div class="offer-box" style="background:var(--safe-soft);border-color:#C8DFD1;">
+          <div class="title" style="color:var(--safe);">No action needed</div>
+          <p style="color:#2C4B39;">Cash flow pattern is stable. No adjustment offer triggered this cycle.</p>
+        </div>`}
+      </div>
+    `;
+  }
+
+  window.approveOffer = function(idx){
+    const box = document.getElementById('offer-box-'+idx);
+    box.innerHTML = `
+      <div class="title">Suggested adjustment</div>
+      <p>Split this EMI 50/50 — remainder spread across the next 2 cycles with recalculated interest.</p>
+      <div class="approved-tag">✓ Approved — borrower notified</div>
+    `;
+  };
+
+  function pulseSVG(status){
+    const color = statusColor[status];
+    const path = status === 'high'
+      ? "M0,20 L15,20 L20,8 L26,32 L32,20 L46,20 L52,4 L58,36 L64,20 L90,20 L96,10 L102,30 L108,20 L140,20"
+      : status === 'watch'
+      ? "M0,20 L20,20 L26,12 L32,26 L38,20 L70,20 L76,14 L82,24 L88,20 L140,20"
+      : "M0,20 L30,20 L34,16 L38,22 L42,20 L100,20 L104,17 L108,21 L112,20 L140,20";
+    return `<svg viewBox="0 0 140 40" width="100%" height="40" preserveAspectRatio="none">
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  renderRows();
+  renderDetail();
+
+  // ---- Borrower slider ----
+  const slider = document.getElementById('emi-slider');
+  const sliderAmount = document.getElementById('slider-amount');
+  const sliderCaption = document.getElementById('slider-caption');
+  const total = 6400;
+
+  function updateSlider(){
+    const pct = parseInt(slider.value);
+    slider.style.setProperty('--fill', pct + '%');
+    const now = Math.round(total * pct / 100 / 10) * 10;
+    const rest = total - now;
+    sliderAmount.textContent = `₹${now.toLocaleString('en-IN')} now`;
+    sliderCaption.textContent = rest > 0
+      ? `Remaining ₹${rest.toLocaleString('en-IN')} added across your next 2 EMIs. Your lender reviews this before it's confirmed.`
+      : `Paying the full EMI now — no adjustment needed.`;
+  }
+  slider.addEventListener('input', updateSlider);
+  updateSlider();
+
+  document.getElementById('request-btn').addEventListener('click', function(){
+    this.textContent = '✓ Sent for lender approval';
+    this.classList.add('done');
+    this.disabled = true;
+  });
+</script>
+
+</body>
+</html>
